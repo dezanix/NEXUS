@@ -1,0 +1,6 @@
+{
+  "name": "NEXUS",
+  "description": "Enterprise Project Management & Collaboration Platform with real-time Kanban boards, Gantt timelines, analytics, and team workspaces.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

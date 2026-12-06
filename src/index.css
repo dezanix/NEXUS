@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Public Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --nexus-canvas: #F8FAFC;
+    --nexus-surface: #FFFFFF;
+    --nexus-elevated: #F1F5F9;
+    --nexus-border: #E2E8F0;
+    --nexus-accent: #4F46E5;
+  }
+
+  .dark {
+    --nexus-canvas: #090B10;
+    --nexus-surface: #11141C;
+    --nexus-elevated: #171B26;
+    --nexus-border: #232838;
+    --nexus-accent: #6366F1;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* High contrast accessibility mode */
+html.high-contrast {
+  --nexus-border: #475569;
+}
+
+html.high-contrast.dark {
+  --nexus-canvas: #000000;
+  --nexus-surface: #0A0C10;
+  --nexus-border: #64748B;
+}
+
+/* Respect reduced motion user preference or app setting */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Clean custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+/* Remove default browser focus boxes on interactive Recharts SVG containers */
+.recharts-wrapper:focus,
+svg.recharts-surface:focus {
+  outline: none;
+}
+

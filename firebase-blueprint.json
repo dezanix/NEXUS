@@ -1,0 +1,470 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Public collaboration profile for team presence and task assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "jobTitle": { "type": "string", "maxLength": 100 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "avatarUrl": { "type": "string", "maxLength": 2000 },
+        "isDiscoverable": { "type": "boolean" },
+        "lastActiveAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "isDiscoverable", "lastActiveAt"]
+    },
+    "UserDirectoryEntry": {
+      "title": "UserDirectoryEntry",
+      "description": "Email-hash directory lookup record enabling exact email invitation resolution without exposing email lists.",
+      "type": "object",
+      "properties": {
+        "emailHash": { "type": "string", "minLength": 16, "maxLength": 128 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "avatarUrl": { "type": "string", "maxLength": 2000 },
+        "isDiscoverable": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["emailHash", "uid", "displayName", "isDiscoverable", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private user account, preferences, and accessibility settings.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "themePreference": { "type": "string", "enum": ["DARK", "LIGHT", "SYSTEM"] },
+        "reducedMotion": { "type": "boolean" },
+        "highContrast": { "type": "boolean" },
+        "keyboardShortcuts": { "type": "boolean" },
+        "notificationPrefs": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "themePreference", "reducedMotion", "highContrast", "keyboardShortcuts", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Platform administrator authorization record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "UserWorkspaceLink": {
+      "title": "UserWorkspaceLink",
+      "description": "Membership index linking a user to their accessible workspaces.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "workspaceName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "workspaceSlug": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "enum": ["OWNER", "ADMIN", "MANAGER", "MEMBER", "VIEWER"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "workspaceId", "workspaceName", "workspaceSlug", "role", "joinedAt"]
+    },
+    "UserInvitationRecord": {
+      "title": "UserInvitationRecord",
+      "description": "Recipient-scoped invitation index for discovering, validating, accepting, or rejecting workspace invites.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "workspaceName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "workspaceSlug": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "role": { "type": "string", "enum": ["ADMIN", "MANAGER", "MEMBER", "VIEWER"] },
+        "invitedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "invitedByName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "REJECTED", "EXPIRED", "REVOKED"] },
+        "token": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "expiresAtIso": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "acceptedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "workspaceName", "workspaceSlug", "email", "role", "invitedByUid", "invitedByName", "status", "token", "expiresAtIso", "createdAt", "updatedAt"]
+    },
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Isolated enterprise tenant workspace.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 500 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "memberUids": { "type": "array" },
+        "lastAcceptedInviteId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "ownerId", "memberUids", "createdAt", "updatedAt"]
+    },
+    "WorkspaceManifest": {
+      "title": "WorkspaceManifest",
+      "description": "Workspace child path index enabling atomic memberUids synchronization for newly joined members.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "memberUids": { "type": "array" },
+        "childPaths": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "memberUids", "childPaths", "updatedAt"]
+    },
+    "WorkspaceMember": {
+      "title": "WorkspaceMember",
+      "description": "Member role and identity within a workspace.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "avatarUrl": { "type": "string", "maxLength": 2000 },
+        "role": { "type": "string", "enum": ["OWNER", "ADMIN", "MANAGER", "MEMBER", "VIEWER"] },
+        "memberUids": { "type": "array" },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "workspaceId", "displayName", "role", "memberUids", "joinedAt"]
+    },
+    "Invitation": {
+      "title": "Invitation",
+      "description": "Workspace invitation record with verification token and lifecycle tracking.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "workspaceName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "workspaceSlug": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "role": { "type": "string", "enum": ["ADMIN", "MANAGER", "MEMBER", "VIEWER"] },
+        "invitedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "invitedByName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "REJECTED", "EXPIRED", "REVOKED"] },
+        "token": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "expiresAtIso": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "acceptedByUid": { "type": "string", "maxLength": 128 },
+        "acceptedAtIso": { "type": "string", "maxLength": 40 },
+        "rejectedAtIso": { "type": "string", "maxLength": 40 },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "workspaceName", "workspaceSlug", "email", "role", "invitedByUid", "invitedByName", "status", "token", "expiresAtIso", "memberUids", "createdAt", "updatedAt"]
+    },
+    "Label": {
+      "title": "Label",
+      "description": "Workspace task tag label.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "color": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "name", "color", "memberUids", "createdAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Workspace project container.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "key": { "type": "string", "minLength": 2, "maxLength": 10 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "color": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["ACTIVE", "ON_HOLD", "COMPLETED", "ARCHIVED"] },
+        "priority": { "type": "string", "enum": ["URGENT", "HIGH", "MEDIUM", "LOW", "NONE"] },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "deadline": { "type": "string", "maxLength": 40 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "key", "name", "color", "status", "priority", "ownerId", "memberUids", "createdAt", "updatedAt"]
+    },
+    "Board": {
+      "title": "Board",
+      "description": "Kanban board within a project.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "isDefault": { "type": "boolean" },
+        "position": { "type": "number" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "projectId", "name", "isDefault", "position", "memberUids", "createdAt"]
+    },
+    "Column": {
+      "title": "Column",
+      "description": "Kanban column inside a board.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "boardId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "color": { "type": "string", "maxLength": 20 },
+        "position": { "type": "number" },
+        "wipLimit": { "type": "number" },
+        "isDoneState": { "type": "boolean" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "projectId", "boardId", "name", "color", "position", "isDoneState", "memberUids", "createdAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Project task item with optimistic version control.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "boardId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "columnId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sequenceNumber": { "type": "number" },
+        "taskKey": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 8000 },
+        "priority": { "type": "string", "enum": ["URGENT", "HIGH", "MEDIUM", "LOW", "NONE"] },
+        "position": { "type": "number" },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "completedAt": { "type": "string", "maxLength": 40 },
+        "estimatedHours": { "type": "number" },
+        "assigneeId": { "type": "string", "maxLength": 128 },
+        "assigneeName": { "type": "string", "maxLength": 100 },
+        "creatorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "labelIds": { "type": "array" },
+        "version": { "type": "number" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "projectId", "boardId", "columnId", "sequenceNumber", "taskKey", "title", "priority", "position", "creatorId", "labelIds", "version", "memberUids", "createdAt", "updatedAt"]
+    },
+    "Subtask": {
+      "title": "Subtask",
+      "description": "Checklist subtask inside a task.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "taskId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "isCompleted": { "type": "boolean" },
+        "position": { "type": "number" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "taskId", "title", "isCompleted", "position", "memberUids", "createdAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Task comment entry.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "taskId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "authorAvatar": { "type": "string", "maxLength": 2000 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "taskId", "authorId", "authorName", "body", "memberUids", "createdAt"]
+    },
+    "Attachment": {
+      "title": "Attachment",
+      "description": "Uploaded file attachment metadata linked to a task.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "taskId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "uploaderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "mimeType": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "sizeBytes": { "type": "number" },
+        "url": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "taskId", "uploaderId", "fileName", "mimeType", "sizeBytes", "url", "memberUids", "createdAt"]
+    },
+    "TaskDependency": {
+      "title": "TaskDependency",
+      "description": "Directional dependency link between two tasks.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sourceTaskId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetTaskId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetKey": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "targetTitle": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "type": { "type": "string", "enum": ["BLOCKS", "IS_BLOCKED_BY", "RELATES_TO"] },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "sourceTaskId", "targetTaskId", "targetKey", "targetTitle", "type", "memberUids", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Workspace and task audit trail event.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "taskId": { "type": "string", "maxLength": 128 },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "entityType": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "actorId", "actorName", "action", "entityType", "entityId", "summary", "memberUids", "createdAt"]
+    },
+    "DashboardWidget": {
+      "title": "DashboardWidget",
+      "description": "User-customizable workspace dashboard widget configuration.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "widgetType": { "type": "string", "enum": ["TASK_SUMMARY", "VELOCITY_CHART", "UPCOMING_DEADLINES", "TEAM_WORKLOAD", "RECENT_ACTIVITY"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "position": { "type": "number" },
+        "colSpan": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "memberUids": { "type": "array" }
+      },
+      "required": ["workspaceId", "userId", "widgetType", "title", "position", "colSpan", "isVisible", "memberUids"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification record.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "workspaceId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["TASK_ASSIGNED", "TASK_UPDATED", "TASK_COMMENT", "DEADLINE_REMINDER", "WORKSPACE_INVITE", "SYSTEM_ALERT"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "actionUrl": { "type": "string", "maxLength": 300 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "actorId", "actorName", "type", "title", "message", "isRead", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users_public/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Public user collaboration profile"
+    },
+    "/user_directory/{emailHash}": {
+      "schema": { "$ref": "#/entities/UserDirectoryEntry" },
+      "description": "Hashed email lookup index for workspace invitations"
+    },
+    "/users_private/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private user PII and settings"
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Platform admin registry"
+    },
+    "/user_workspaces/{linkId}": {
+      "schema": { "$ref": "#/entities/UserWorkspaceLink" },
+      "description": "User workspace membership index"
+    },
+    "/user_invitations/{inviteId}": {
+      "schema": { "$ref": "#/entities/UserInvitationRecord" },
+      "description": "Recipient-indexed workspace invitations"
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Workspace root document"
+    },
+    "/workspaces/{workspaceId}/meta/{docId}": {
+      "schema": { "$ref": "#/entities/WorkspaceManifest" },
+      "description": "Workspace child path manifest for atomic member visibility sync"
+    },
+    "/workspaces/{workspaceId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/WorkspaceMember" },
+      "description": "Workspace members and roles"
+    },
+    "/workspaces/{workspaceId}/invitations/{inviteId}": {
+      "schema": { "$ref": "#/entities/Invitation" },
+      "description": "Workspace invitations"
+    },
+    "/workspaces/{workspaceId}/labels/{labelId}": {
+      "schema": { "$ref": "#/entities/Label" },
+      "description": "Workspace labels"
+    },
+    "/workspaces/{workspaceId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Workspace projects"
+    },
+    "/workspaces/{workspaceId}/boards/{boardId}": {
+      "schema": { "$ref": "#/entities/Board" },
+      "description": "Project boards"
+    },
+    "/workspaces/{workspaceId}/columns/{columnId}": {
+      "schema": { "$ref": "#/entities/Column" },
+      "description": "Kanban columns"
+    },
+    "/workspaces/{workspaceId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Kanban tasks"
+    },
+    "/workspaces/{workspaceId}/tasks/{taskId}/subtasks/{subtaskId}": {
+      "schema": { "$ref": "#/entities/Subtask" },
+      "description": "Task subtasks"
+    },
+    "/workspaces/{workspaceId}/tasks/{taskId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Task comments"
+    },
+    "/workspaces/{workspaceId}/tasks/{taskId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/Attachment" },
+      "description": "Task file attachments"
+    },
+    "/workspaces/{workspaceId}/tasks/{taskId}/dependencies/{depId}": {
+      "schema": { "$ref": "#/entities/TaskDependency" },
+      "description": "Task dependencies"
+    },
+    "/workspaces/{workspaceId}/activity/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Workspace activity log"
+    },
+    "/workspaces/{workspaceId}/widgets/{widgetId}": {
+      "schema": { "$ref": "#/entities/DashboardWidget" },
+      "description": "Dashboard widgets"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User notifications"
+    }
+  }
+}
